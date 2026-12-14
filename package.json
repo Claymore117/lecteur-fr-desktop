@@ -1,0 +1,18 @@
+{
+  "name": "lecteur-fr-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lecteur FR — Classic French PDF Reader (Tauri v2 Windows Desktop App & PWA)",
+  "type": "module",
+  "scripts": {
+    "build:web": "node scripts/build-web.mjs",
+    "smoke": "node scripts/smoke-check.mjs",
+    "icons": "tauri icon icon.svg",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.5.0"
+  }
+}

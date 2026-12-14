@@ -1,0 +1,19 @@
+{
+  "name": "Lecteur FR",
+  "short_name": "Lecteur FR",
+  "description": "Mobile-first offline French novel PDF reader with tap-to-dissect literary grammar analysis.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#121316",
+  "theme_color": "#18202c",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

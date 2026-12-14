@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="sepia">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#18202c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Lecteur FR — Classic French PDF Reader</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar" role="banner">
+      <div class="brand-group">
+        <img src="./icon.svg" alt="" class="brand-icon" width="28" height="28" />
+        <div class="brand-text">
+          <span class="brand-title">Lecteur FR</span>
+          <span id="book-title" class="book-subtitle">No book loaded</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <label for="pdf-file-input" class="icon-btn" title="Open PDF" aria-label="Open PDF">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="12" y1="18" x2="12" y2="12"/>
+            <line x1="9" y1="15" x2="15" y2="15"/>
+          </svg>
+        </label>
+        <input id="pdf-file-input" type="file" accept="application/pdf,.pdf" hidden />
+
+        <button id="btn-notes" type="button" class="icon-btn badge-host" title="Saved Notes" aria-label="Saved Notes">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span id="notes-badge" class="badge" hidden>0</span>
+        </button>
+
+        <button id="btn-settings" type="button" class="icon-btn" title="Settings" aria-label="Settings">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Reader Viewport -->
+    <main id="reader-viewport" class="reader-viewport" role="main">
+      <div id="empty-state" class="empty-state">
+        <div class="empty-card">
+          <img src="./icon.svg" alt="" width="64" height="64" class="empty-logo" />
+          <h1>Lecteur FR</h1>
+          <p class="empty-desc">
+            Read classic French novels offline and tap any sentence to dissect literary tenses, modern spoken equivalents, and syntax.
+          </p>
+          <label for="pdf-file-input" class="primary-btn">
+            Open French PDF
+          </label>
+          <p class="empty-hint">
+            Your PDF, reading position, and dissected sentences stay stored offline on your device.
+          </p>
+        </div>
+      </div>
+
+      <div id="pdf-stage" class="pdf-stage" hidden>
+        <div id="page-container" class="page-container">
+          <canvas id="pdf-canvas"></canvas>
+          <div id="text-layer" class="textLayer" aria-label="Selectable page text"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Floating Analyze Pill for Custom Text Selection -->
+    <button id="btn-analyze-selection" type="button" class="analyze-pill" hidden>
+      Analyze Selection
+    </button>
+
+    <!-- Thumb-Reachable Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Page and zoom controls">
+      <button id="btn-prev" type="button" class="nav-btn" title="Previous page" aria-label="Previous page" disabled>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+      </button>
+
+      <div class="scrubber-wrap">
+        <input id="page-scrubber" type="range" min="1" max="1" value="1" aria-label="Page scrubber" disabled />
+        <div class="page-meta">
+          <span id="page-indicator">Page 0 / 0</span>
+        </div>
+      </div>
+
+      <div class="zoom-group">
+        <button id="btn-zoom-out" type="button" class="nav-btn compact-btn" title="Zoom out" aria-label="Zoom out" disabled>−</button>
+        <span id="zoom-label" class="zoom-label">100%</span>
+        <button id="btn-zoom-in" type="button" class="nav-btn compact-btn" title="Zoom in" aria-label="Zoom in" disabled>+</button>
+      </div>
+
+      <button id="btn-next" type="button" class="nav-btn" title="Next page" aria-label="Next page" disabled>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+      </button>
+    </nav>
+
+    <!-- Tap-to-Dissect Bottom Sheet (<= 45% screen height) -->
+    <section id="dissect-sheet" class="bottom-sheet" role="dialog" aria-modal="false" aria-labelledby="sheet-sentence" hidden>
+      <div id="sheet-drag-handle" class="sheet-handle-bar" aria-label="Swipe down to close">
+        <span class="sheet-pill"></span>
+      </div>
+      <div class="sheet-header">
+        <div class="sheet-title-row">
+          <span id="sheet-cache-badge" class="cache-badge" hidden>Offline Cache</span>
+          <span id="sheet-model-badge" class="model-badge"></span>
+        </div>
+        <button id="btn-close-sheet" type="button" class="close-btn" aria-label="Close dissection">✕</button>
+      </div>
+      <div class="sheet-body">
+        <blockquote id="sheet-sentence" class="selected-sentence"></blockquote>
+
+        <div id="sheet-loading" class="sheet-loading" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Dissecting French syntax…</span>
+        </div>
+
+        <div id="sheet-error" class="sheet-error" hidden>
+          <p id="sheet-error-msg"></p>
+          <button id="btn-open-settings-from-error" type="button" class="secondary-btn" hidden>Open Settings</button>
+        </div>
+
+        <div id="sheet-result" class="dissect-grid" hidden>
+          <div class="dissect-row">
+            <span class="dissect-label" id="meaning-lang-label">Meaning</span>
+            <p id="res-meaning" class="dissect-value"></p>
+          </div>
+          <div class="dissect-row">
+            <span class="dissect-label">Literary Flags</span>
+            <div id="res-flags" class="flags-wrap"></div>
+          </div>
+          <div class="dissect-row">
+            <span class="dissect-label">Modern Spoken (FR)</span>
+            <p id="res-spoken" class="dissect-value spoken-text"></p>
+          </div>
+          <div class="dissect-row">
+            <span class="dissect-label">Syntax Map</span>
+            <code id="res-syntax" class="syntax-code"></code>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Drawer Backdrop -->
+    <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+
+    <!-- Settings Drawer -->
+    <aside id="settings-drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+      <div class="drawer-header">
+        <h2 id="settings-title">Settings</h2>
+        <button id="btn-close-settings" type="button" class="close-btn" aria-label="Close settings">✕</button>
+      </div>
+      <div class="drawer-body">
+        <div class="field-group">
+          <label for="input-api-key">Gemini API Key</label>
+          <div class="input-row">
+            <input id="input-api-key" type="password" placeholder="AIza..." autocomplete="off" spellcheck="false" />
+            <button id="btn-toggle-key" type="button" class="secondary-btn small-btn" aria-label="Show or hide API key">Show</button>
+          </div>
+          <p class="field-hint">Stored strictly in this browser's localStorage. Never sent anywhere except Google's Gemini API.</p>
+        </div>
+
+        <div class="field-group">
+          <label for="input-model-id">Gemini Model ID</label>
+          <input id="input-model-id" type="text" value="gemini-3.5-flash-lite" autocomplete="off" spellcheck="false" />
+          <div class="chip-row">
+            <button type="button" class="chip-btn model-preset" data-model="gemini-3.5-flash-lite">gemini-3.5-flash-lite</button>
+            <button type="button" class="chip-btn model-preset" data-model="gemini-4-hydrogen">gemini-4-hydrogen</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Translation Language</span>
+          <div class="segmented" role="radiogroup" aria-label="Translation language">
+            <button type="button" class="seg-btn active" data-lang="English">English</button>
+            <button type="button" class="seg-btn" data-lang="Spanish">Spanish</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Reading Theme</span>
+          <div class="segmented" role="radiogroup" aria-label="Reading theme">
+            <button type="button" class="seg-btn theme-btn" data-theme="light">Light</button>
+            <button type="button" class="seg-btn theme-btn active" data-theme="sepia">Sepia</button>
+            <button type="button" class="seg-btn theme-btn" data-theme="dark">Dark</button>
+          </div>
+        </div>
+
+        <div id="settings-status" class="status-toast" role="status" aria-live="polite"></div>
+      </div>
+    </aside>
+
+    <!-- Saved Notes Drawer -->
+    <aside id="notes-drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="notes-title" hidden>
+      <div class="drawer-header">
+        <h2 id="notes-title">Saved Notes</h2>
+        <div class="drawer-header-actions">
+          <button id="btn-export-notes" type="button" class="secondary-btn small-btn">Export JSON</button>
+          <button id="btn-close-notes" type="button" class="close-btn" aria-label="Close saved notes">✕</button>
+        </div>
+      </div>
+      <div class="notes-filter-bar" id="notes-filters" role="tablist" aria-label="Filter by literary tense">
+        <button type="button" class="chip-btn active" data-filter="all">All</button>
+        <button type="button" class="chip-btn" data-filter="passé simple">Passé simple</button>
+        <button type="button" class="chip-btn" data-filter="imparfait du subjonctif">Imparfait subj.</button>
+        <button type="button" class="chip-btn" data-filter="inversion">Inversion</button>
+        <button type="button" class="chip-btn" data-filter="archaic">Archaic</button>
+        <button type="button" class="chip-btn" data-filter="ne explétif">Ne explétif</button>
+      </div>
+      <div id="notes-list" class="drawer-body notes-list"></div>
+    </aside>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
